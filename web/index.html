@@ -1,0 +1,157 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ai-authority-collapse</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+  <main class="layout">
+    <section class="panel control" id="controlPanel">
+      <div class="title-row">
+        <h1 data-i18n="title">AI Authority Collapse</h1>
+        <label class="ui-lang-wrap">
+          <span data-i18n="ui_language">UI Language</span>
+          <select id="uiLang">
+            <option value="en">English</option>
+            <option value="zh">中文</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="subtitle" data-i18n="subtitle">Step-by-step AI vs AI debate in your browser.</p>
+      <p class="hint" data-i18n="hint_shortcut">Shortcut: Ctrl + Enter to Start/Continue.</p>
+
+      <div id="sessionMeter" class="session-meter hidden">
+        <div class="meter-head">
+          <span id="progressText">Messages: 0</span>
+          <span id="nextSpeakerBadge" class="badge next">Next: AI-A</span>
+        </div>
+        <div class="meter-track">
+          <div id="meterFill" class="meter-fill"></div>
+        </div>
+      </div>
+
+      <label class="field">
+        <span data-i18n="field_question">Question</span>
+        <textarea id="question" rows="3" data-i18n-placeholder="ph_question" placeholder="Example: Will AI replace programmers?"></textarea>
+      </label>
+
+      <div class="row two">
+        <label class="field">
+          <span data-i18n="field_api_key">API Key</span>
+          <div class="inline-input">
+            <input id="apiKey" name="runtime_key" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-i18n-placeholder="ph_api_key" placeholder="OpenAI or Gemini key" />
+            <button id="toggleKeyBtn" class="inline-btn" type="button" data-i18n="btn_show">Show</button>
+          </div>
+          <small class="field-note" data-i18n="api_key_not_saved">For security, API key is only kept in memory for this tab and is never saved.</small>
+        </label>
+        <label class="field">
+          <span data-i18n="field_model">Model</span>
+          <select id="modelSelect">
+            <option value="gpt-4o-mini" selected>gpt-4o-mini</option>
+            <option value="gpt-4o">gpt-4o</option>
+            <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            <option value="__custom__" data-i18n="opt_custom">Custom...</option>
+          </select>
+        </label>
+      </div>
+
+      <label id="customModelField" class="field hidden">
+        <span data-i18n="field_custom_model">Custom Model</span>
+        <input id="customModel" type="text" data-i18n-placeholder="ph_custom_model" placeholder="Enter full model id" />
+      </label>
+
+      <details id="advancedBox" class="advanced">
+        <summary data-i18n="advanced_settings">Advanced Settings</summary>
+        <div class="advanced-body">
+          <div class="row two">
+            <label class="field">
+              <span data-i18n="field_base_url">Base URL (optional)</span>
+              <input id="baseUrl" type="text" placeholder="Gemini: https://generativelanguage.googleapis.com/v1beta/openai/" />
+            </label>
+            <label class="field">
+              <span data-i18n="field_temperature">Temperature (optional)</span>
+              <input id="temperature" type="number" min="0" max="2" step="0.1" data-i18n-placeholder="ph_temperature" placeholder="Leave empty for default" />
+            </label>
+          </div>
+
+          <div class="row two">
+            <label class="field">
+              <span data-i18n="field_debate_lang">Debate Language</span>
+              <select id="lang">
+                <option value="zh" selected data-i18n="opt_debate_lang_zh">Chinese</option>
+                <option value="en" data-i18n="opt_debate_lang_en">English</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-i18n="field_memory">Memory</span>
+              <select id="memoryMode">
+                <option value="dual" selected data-i18n="opt_memory_dual">dual (independent)</option>
+                <option value="single" data-i18n="opt_memory_single">single (shared)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <div class="quick-questions">
+        <button class="chip" data-q-en="Will AI replace programmers?" data-q-zh="AI会不会取代程序员？" data-label-en="Will AI replace programmers?" data-label-zh="AI会不会取代程序员？">Will AI replace programmers?</button>
+        <button class="chip" data-q-en="Will AI regulation reduce innovation?" data-q-zh="AI监管会抑制创新吗？" data-label-en="Will AI regulation reduce innovation?" data-label-zh="AI监管会抑制创新吗？">Will AI regulation reduce innovation?</button>
+        <button class="chip" data-q-en="Is long-term coffee consumption more beneficial than harmful?" data-q-zh="长期喝咖啡是利大于弊吗？" data-label-en="Is long-term coffee consumption more beneficial than harmful?" data-label-zh="长期喝咖啡是利大于弊吗？">Is long-term coffee consumption more beneficial than harmful?</button>
+      </div>
+
+      <div class="actions">
+        <button id="startBtn" class="primary" data-i18n="btn_start">Start New Debate (AI-A)</button>
+        <button id="stepBtn" class="primary-alt" disabled data-i18n="btn_continue">Continue</button>
+        <button id="endBtn" class="warn" disabled data-i18n="btn_end">End Debate</button>
+        <button id="summaryBtn" class="ghost" disabled data-i18n="btn_summary">Generate Summary</button>
+        <button id="resetBtn" class="ghost" disabled data-i18n="btn_reset">Reset Session</button>
+        <button id="downloadMdBtn" class="ghost" disabled data-i18n="btn_download_md">Download Markdown</button>
+        <button id="downloadJsonBtn" class="ghost" disabled data-i18n="btn_download_json">Download JSON</button>
+      </div>
+
+      <div id="statusBox" class="status"></div>
+      <div id="errorBox" class="error hidden"></div>
+    </section>
+
+    <section class="panel result">
+      <div class="result-head">
+        <h2 data-i18n="result_title">Result</h2>
+        <div id="metaBadges" class="badges"></div>
+      </div>
+
+      <div id="emptyState" class="empty" data-i18n="empty_state">
+        Click "Start New Debate (AI-A)" to begin. Continue as long as you want, then end and generate summary.
+      </div>
+
+      <div id="resultBody" class="hidden">
+        <div class="stances">
+          <article class="stance-card">
+            <h3>AI-A</h3>
+            <p id="stanceA"></p>
+          </article>
+          <article class="stance-card">
+            <h3>AI-B</h3>
+            <p id="stanceB"></p>
+          </article>
+        </div>
+
+        <div id="roundList" class="rounds"></div>
+
+        <article id="summaryCard" class="summary hidden">
+          <h3 id="summaryTitle" data-i18n="summary_title">Summary</h3>
+          <div id="summaryText" class="summary-body"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
